@@ -17,6 +17,8 @@ def parser():
         "releases": "Inspect release and policy history",
     }.items():
         commands.add_parser(name, help=help_text)
+    riddle = commands.add_parser("riddle", help="Run the two-supplier grain/pulse pairing scenario")
+    riddle.add_argument("input", nargs="?", help="Optional riddle request JSON; '-' reads stdin")
     search = commands.add_parser("search", help="Run a query from JSON")
     search.add_argument("input")
     search.add_argument("--observe", action="store_true")

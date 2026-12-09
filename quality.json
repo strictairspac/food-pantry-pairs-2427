@@ -104,7 +104,8 @@
         "app/domain/contracts.py",
         "app/domain/engine.py",
         "app/domain/nutrition.py",
-        "app/domain/workflow.py"
+        "app/domain/workflow.py",
+        "app/domain/riddle.py"
       ],
       "tests": [
         "tests/test_domain.py::PantryPairsTests.test_examples",
@@ -113,7 +114,15 @@
         "tests/test_domain.py::PantryPairsTests.test_diversity_covers_alternate_raw_materials_before_repeating",
         "tests/test_domain.py::PantryPairsTests.test_near_expiry_exact_cutoff",
         "tests/test_domain.py::PantryPairsTests.test_issue_decrements_both_lots_once",
-        "tests/test_domain.py::PantryPairsTests.test_quarantine_requires_picking_replacement"
+        "tests/test_domain.py::PantryPairsTests.test_quarantine_requires_picking_replacement",
+        "tests/test_riddle.py::SourceManifestTests.test_manifest_lists_all_four_source_pairings",
+        "tests/test_riddle.py::SourceManifestTests.test_legacy_manifest_omits_yi_grain_jia_pulse",
+        "tests/test_riddle.py::HouseholdRecommendationTests.test_near_expiry_jia_grain_excluded_yi_grain_means_one_less_bag",
+        "tests/test_riddle.py::HouseholdRecommendationTests.test_receipt_records_actual_lot_ids_and_bag_counts",
+        "tests/test_riddle.py::QuarantineAndIdempotencyTests.test_quarantined_lot_is_avoided_by_new_manifest_and_recommendation",
+        "tests/test_riddle.py::QuarantineAndIdempotencyTests.test_retry_same_household_deducts_grain_only_once",
+        "tests/test_riddle.py::QuarantineAndIdempotencyTests.test_concurrent_identical_retries_share_one_receipt_and_one_deduction",
+        "tests/test_riddle.py::ConcurrentWindowLatencyTests.test_four_concurrent_windows_each_wait_under_25ms"
       ]
     }
   ],
@@ -153,6 +162,18 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "谷豆来源清单漏掉乙谷配甲豆，四种来源搭配未列齐",
+      "test": "tests/test_riddle.py::SourceManifestTests.test_legacy_manifest_omits_yi_grain_jia_pulse"
+    },
+    {
+      "risk": "已领户重试导致同一批粮被重复扣减",
+      "test": "tests/test_riddle.py::QuarantineAndIdempotencyTests.test_concurrent_identical_retries_share_one_receipt_and_one_deduction"
+    },
+    {
+      "risk": "四个窗口并发查单时单次等候超过 25 毫秒",
+      "test": "tests/test_riddle.py::ConcurrentWindowLatencyTests.test_four_concurrent_windows_each_wait_under_25ms"
     }
   ]
 }

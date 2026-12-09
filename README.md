@@ -24,6 +24,25 @@ python3 -m unittest
 正常样例首条结果为 `G-RICE+P-LENT`。异常样例命令报告结构化输入错误。
 可在已配置 pytest 的测试环境中运行 `pytest -q`。
 
+## 双供应商谷豆谜面（`app riddle`）
+
+`app/domain/riddle.py` 用甲乙两家、各供谷豆的场景固定住一组配套规则，纯标准库、不触碰数据库：
+
+```sh
+python3 -m app riddle examples/riddle-request.json
+printf '{"intake":"H-0004","people":4,"day":20,"quarantine":["yi-grain-01"]}' | python3 -m app riddle -
+```
+
+- **四种来源搭配列齐**：谷、豆按供应商做完整笛卡尔积，输出甲谷甲豆、甲谷乙豆、乙谷甲豆、乙谷乙豆四栏；
+  `legacy_source_manifest` 保留历史清单的缺陷——漏掉「乙谷配甲豆」，`missing_sources` 定位该缺失栏。
+- **32 批登记**：每种货拆成 32 个批号（`jia-grain-01…32` 等），货本身不变，批号用于追溯。
+- **推荐一套**：四口之家在领取日 20，甲谷剩 1 天到下次开站前（`< min_days=2`）不可发；
+  乙谷一大袋即够，按总袋数升序优先「少拎一袋」。
+- **领粮凭条**：逐行写准实发批号与袋数（袋数按人数/每袋人份向上取整）。
+- **封存避让**：`quarantine` 把批号置为 `quarantined`，新清单与推荐立即避开该批。
+- **重试不重复扣粮**：`IssueLedger` 以 intake 为键、加锁原子扣减，同户重放返回原凭条且库存只扣一次。
+- **并发延迟**：`tests/test_riddle.py` 起四个 HTTP 窗口并发查单，断言每次等候低于 25 毫秒。
+
 ## 业务流程
 
 - 08:20 导入每个供应批的原料和交叉接触声明。
